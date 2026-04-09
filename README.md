@@ -12,12 +12,6 @@ Adicione o script abaixo na página:
 <script src="https://seeb-widget.pages.dev/widget.js" defer></script>
 ```
 
-Ou, para desenvolvimento local, após rodar o build:
-
-```html
-<script src="dist/widget.js" defer></script>
-```
-
 ## Recursos
 
 ### Visão e Cores
@@ -58,26 +52,6 @@ Todos os recursos possuem atalhos via `Alt + tecla`. A lista completa está disp
 
 ### Preferências salvas
 Todas as configurações são salvas no `localStorage` e restauradas automaticamente na próxima visita.
-
-## Estrutura do projeto
-
-```
-seeb/
-├── widget.js             # Código-fonte principal (CSS e lógica embutidos, auto-suficiente)
-├── dist/
-│   └── widget.js         # Versão minificada para produção
-├── index.html            # Página de teste
-└── package.json
-```
-
-## Build
-
-```bash
-npm install
-npm run build
-```
-
-O output gerado em `dist/widget.js` é a versão minificada. Para uso em desenvolvimento, `widget.js` já funciona diretamente sem build.
 
 ## Sobre o projeto
 
