@@ -1,13 +1,9 @@
 import { adopt, luminance } from './dom.js';
 import css from './page.css';
+import { SEEN, matrixValues } from './color-vision.js';
 import { TextScale } from './text-scale.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
-const MATRICES = {
-  protanopia: '0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0',
-  deuteranopia: '0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0',
-  tritanopia: '0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0',
-};
 const FLAGS = {
   hideImages: 'hide-images',
   hideBgImages: 'hide-backgrounds',
@@ -22,15 +18,27 @@ const FLAGS = {
 };
 const LINES = 'p,h1,h2,h3,h4,h5,h6,li,a,td,th,dt,dd,label,blockquote,figcaption,button,pre';
 
+/** Foto usada como fundo CSS, no elemento ou no ::before/::after. Ícones e texturas repetidas ficam de fora. */
+function isPhoto(element) {
+  const { offsetWidth: width, offsetHeight: height } = element;
+  if (width < 80 || height < 60 || height > innerHeight * 1.5 || element === document.body) return false;
+  return [null, '::before', '::after'].some((pseudo) => {
+    const { backgroundImage, backgroundRepeat, backgroundSize } = getComputedStyle(element, pseudo);
+    return /url\("(?!data:image\/svg|[^"]*\.svg)/i.test(backgroundImage) && (/no-repeat/.test(backgroundRepeat) || /cover|contain/.test(backgroundSize));
+  });
+}
+
 /** O que as preferências fazem na página. Nenhum elemento do site é movido, removido ou envolvido. */
 export class Page {
   #root = document.documentElement;
   #scale = null;
   #solid = false;
+  #photos = false;
   #filters = null;
   #line = null;
   #lineOn = false;
   #added = new Set();
+  #touched = new Set();
   #observer = new MutationObserver((records) => this.#changed(records));
   #timer = 0;
 
@@ -55,7 +63,10 @@ export class Page {
     const filter = this.#filter(settings, dark);
     if (filter) {
       flags.push('filter');
-      if (dark || settings.invertColors) flags.push('reinvert');
+      if (dark || settings.invertColors) {
+        flags.push('reinvert');
+        this.#root.style.setProperty('--seeb-undo', dark ? 'invert(1) hue-rotate(180deg)' : 'invert(1)');
+      }
       if ([document.body, this.#root].every((element) => luminance(getComputedStyle(element).backgroundColor) === null || this.#has('canvas'))) flags.push('canvas');
       this.#root.style.setProperty('--seeb-filter', filter);
     } else {
@@ -76,10 +87,12 @@ export class Page {
 
     this.#grow(settings.fontSizeIncreased);
     this.#opaque(settings.reduceTransparency);
+    this.#keepPhotos(flags.includes('reinvert'));
+    if (!this.#photos) this.#root.style.removeProperty('--seeb-undo');
     if (this.#root.getAttribute('style') === '') this.#root.removeAttribute('style');
 
     this.#observer.disconnect();
-    if (this.#scale || this.#solid) this.#observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+    if (this.#scale || this.#solid || this.#photos) this.#observer.observe(document.body, { childList: true, characterData: true, subtree: true, ...(this.#photos && { attributeFilter: ['class', 'style'] }) });
   }
 
   #has(flag) {
@@ -115,13 +128,13 @@ export class Page {
     this.#filters = document.createElementNS(SVG, 'svg');
     this.#filters.setAttribute('aria-hidden', 'true');
     this.#filters.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-    for (const [name, values] of Object.entries(MATRICES)) {
+    for (const name of Object.keys(SEEN)) {
       const filter = document.createElementNS(SVG, 'filter');
       filter.id = `seeb-${name}`;
-      filter.setAttribute('color-interpolation-filters', 'sRGB');
+      filter.setAttribute('color-interpolation-filters', 'linearRGB');
       const matrix = document.createElementNS(SVG, 'feColorMatrix');
       matrix.setAttribute('type', 'matrix');
-      matrix.setAttribute('values', values);
+      matrix.setAttribute('values', matrixValues(name));
       filter.append(matrix);
       this.#filters.append(filter);
     }
@@ -154,8 +167,23 @@ export class Page {
     for (const element of found) element.setAttribute('data-seeb-solid', '');
   }
 
+  /** Fotos de fundo voltam à cor certa quando a página está invertida. */
+  #keepPhotos(on) {
+    if (on === this.#photos) return;
+    this.#photos = on;
+    if (on) this.#markPhotos([document.body, ...document.body.querySelectorAll('*')]);
+    else document.querySelectorAll('[data-seeb-photo]').forEach((element) => element.removeAttribute('data-seeb-photo'));
+  }
+
+  #markPhotos(elements) {
+    const found = elements.filter((element) => element instanceof HTMLElement && isPhoto(element));
+    // Só o de fora: inverter um dentro do outro traria o negativo de volta.
+    for (const element of found) if (!element.parentElement.closest('[data-seeb-photo]')) element.setAttribute('data-seeb-photo', '');
+  }
+
   #changed(records) {
     for (const { type, target, addedNodes } of records) {
+      if (type === 'attributes') this.#touched.add(target);
       if (type === 'characterData') this.#added.add(target.parentElement);
       for (const node of addedNodes) this.#added.add(node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
     }
@@ -165,6 +193,8 @@ export class Page {
       this.#added.clear();
       this.#scale?.grow(roots);
       if (this.#solid) this.#markSolid(roots);
+      if (this.#photos) this.#markPhotos([...roots.flatMap((root) => [root, ...root.querySelectorAll('*')]), ...[...this.#touched].filter((element) => document.body.contains(element))]);
+      this.#touched.clear();
     }, 120);
   }
 

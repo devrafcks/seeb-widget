@@ -7,10 +7,13 @@ html[data-seeb~='canvas'] { background-color: Canvas !important; }
 /* Janelas modais e popovers são pintados fora do <html>, então precisam do filtro também. */
 html[data-seeb~='filter'] dialog:modal { filter: var(--seeb-filter) !important; }
 html[data-seeb~='filter'] :popover-open:not(seeb-widget) { filter: var(--seeb-filter) !important; }
-html[data-seeb~='reinvert'] body :is(img, video, iframe) { filter: invert(1) hue-rotate(180deg) !important; }
+html[data-seeb~='reinvert'] body :is(img, video, iframe, [data-seeb-photo]) { filter: var(--seeb-undo) !important; }
+html[data-seeb~='reinvert'] [data-seeb-photo] :is(img, video, iframe) { filter: none !important; }
 
 html[data-seeb~='hide-images'] body :is(img, video, picture) { visibility: hidden !important; }
-html[data-seeb~='hide-backgrounds'] :is(body, body *, body *::before, body *::after) { background-image: none !important; }
+html[data-seeb~='hide-backgrounds'] :is(body, body *),
+html[data-seeb~='hide-backgrounds'] :is(body, body *)::before,
+html[data-seeb~='hide-backgrounds'] :is(body, body *)::after { background-image: none !important; }
 
 html[data-seeb~='cursor'], html[data-seeb~='cursor'] * {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M4 2 L4 26 L9 21 L13 30 L16 29 L12 20 L20 20 Z' fill='black' stroke='white' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto !important;
@@ -25,7 +28,9 @@ html[data-seeb~='links'] body a[href] {
 html[data-seeb~='underline'] body a[href] { text-decoration: underline !important; text-decoration-thickness: 2px !important; }
 
 /* As animações terminam na hora em vez de congelar: parada no início, muita coisa ficaria invisível. */
-html[data-seeb~='still'] :is(body, body *, body *::before, body *::after) {
+html[data-seeb~='still'] :is(body, body *),
+html[data-seeb~='still'] :is(body, body *)::before,
+html[data-seeb~='still'] :is(body, body *)::after {
   animation-duration: .001ms !important;
   animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
