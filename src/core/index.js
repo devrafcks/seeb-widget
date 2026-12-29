@@ -88,13 +88,16 @@ export async function mount(storage) {
     render();
   });
   // Alguns frameworks refazem o documento inteiro e levam o SeeB junto.
-  new MutationObserver(() => host.isConnected || show(host)).observe(document.documentElement, { childList: true });
+  new MutationObserver(() => host.isConnected || show(host)).observe(document, { childList: true, subtree: true });
   return { togglePanel };
 }
 
-/** Fora do <body>, para não entrar no meio do que o site controla; na camada superior, para nada cobrir. */
+/**
+ * No fim do <body>: é o único lugar em que o React 18 e o 19 aceitam um elemento a mais ao hidratar.
+ * Na camada superior, para nada cobrir o painel e o filtro do <html> não chegar nele.
+ */
 function show(host) {
-  if (host.parentNode !== document.documentElement) document.documentElement.append(host);
+  if (host.parentNode !== document.body) document.body.append(host);
   if (typeof host.showPopover !== 'function') return;
   host.popover = 'manual';
   try {

@@ -89,7 +89,7 @@ export class Page {
   #canvas() {
     const probe = document.createElement('i');
     probe.style.setProperty('background-color', 'Canvas', 'important');
-    this.#root.append(probe);
+    document.body.append(probe);
     const { backgroundColor } = getComputedStyle(probe);
     probe.remove();
     return backgroundColor;
@@ -125,7 +125,7 @@ export class Page {
       filter.append(matrix);
       this.#filters.append(filter);
     }
-    this.#root.append(this.#filters);
+    document.body.append(this.#filters);
   }
 
   #grow(on) {

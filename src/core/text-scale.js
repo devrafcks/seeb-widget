@@ -1,5 +1,5 @@
 const FIELDS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
-const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE']);
+const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SEEB-WIDGET']);
 
 function* withText(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, (node) => (SKIP.has(node.tagName) || node instanceof SVGElement ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));

@@ -14,7 +14,7 @@ export const behavior = {
   'não muda nada no site até alguém ligar um recurso': async (page) => {
     await page.locator('.launcher').waitFor();
     expect(await page.evaluate(() => ({
-      same: children.every((child) => child.parentElement === document.body) && document.body.children.length === children.length,
+      same: children.every((child) => child.parentElement === document.body) && [...document.body.children].filter((e) => e.localName !== 'seeb-widget').length === children.length,
       root: document.documentElement.getAttributeNames(),
       font: getComputedStyle(document.body).fontFamily,
     }))).toEqual({ same: true, root: ['lang'], font: 'sans-serif' });
@@ -77,7 +77,7 @@ export const behavior = {
     expect(await sizes()).toEqual(bigger);
     await button(page, 'Ampliar texto').click();
     expect(await sizes()).toEqual(before);
-    expect(await page.locator('body [style]').count()).toBe(0);
+    expect(await page.evaluate(() => document.querySelectorAll('body [style]').length)).toBe(0);
   },
 
   'transparência e animações não revelam nem somem com nada': async (page) => {
