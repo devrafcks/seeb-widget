@@ -78,7 +78,10 @@ export async function mount(storage) {
     true,
   );
   // As teclas usadas no painel não acionam atalhos do site.
-  for (const type of ['keydown', 'keyup', 'keypress']) shadow.addEventListener(type, (event) => event.stopPropagation());
+  // E clicar nele não conta como clique fora de um menu ou janela do site.
+  for (const type of ['keydown', 'keyup', 'keypress', 'pointerdown', 'mousedown', 'click']) shadow.addEventListener(type, (event) => event.stopPropagation());
+  // Janelas que prendem o foco o tomariam de volta assim que ele chegasse ao painel.
+  addEventListener('focusin', (event) => event.target === host && event.stopImmediatePropagation(), true);
 
   settings = normalize(await storage.load().catch(() => null));
   show(host);
@@ -87,22 +90,34 @@ export async function mount(storage) {
     settings = normalize(saved);
     render();
   });
-  // Alguns frameworks refazem o documento inteiro e levam o SeeB junto.
-  new MutationObserver(() => host.isConnected || show(host)).observe(document, { childList: true, subtree: true });
+  // O site pode refazer o documento e levar o SeeB junto, abrir uma janela modal ou congelar a página.
+  new MutationObserver(() => {
+    if (host.parentNode !== place() || host.inert || host.ariaHidden) show(host);
+  }).observe(document, { childList: true, subtree: true, attributeFilter: ['open', 'inert', 'aria-hidden'] });
   return { togglePanel };
 }
+
+/** A janela modal aberta por cima, se houver: só o que está dentro dela aceita cliques. */
+const place = () => [...document.querySelectorAll('dialog:modal')].at(-1) ?? (document.body.inert ? document.documentElement : document.body);
 
 /**
  * No fim do <body>: é o único lugar em que o React 18 e o 19 aceitam um elemento a mais ao hidratar.
  * Na camada superior, para nada cobrir o painel e o filtro do <html> não chegar nele.
  */
 function show(host) {
-  if (host.parentNode !== document.body) document.body.append(host);
-  if (typeof host.showPopover !== 'function') return;
+  // Ao abrir uma janela, muitos sites congelam o resto da página. O painel precisa continuar valendo.
+  host.inert = false;
+  host.removeAttribute('aria-hidden');
+  const parent = place();
+  if (host.parentNode === parent) return open(host);
+  const focused = host.shadowRoot.activeElement;
+  parent.append(host);
+  open(host);
+  focused?.focus({ preventScroll: true });
+}
+
+function open(host) {
+  if (typeof host.showPopover !== 'function' || host.matches(':popover-open')) return;
   host.popover = 'manual';
-  try {
-    host.showPopover();
-  } catch {
-    // Já aberto.
-  }
+  host.showPopover();
 }
