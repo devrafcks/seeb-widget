@@ -55,7 +55,7 @@ As configurações ficam no `localStorage` do site e voltam na próxima visita.
 - **Nenhum elemento é movido ou envolvido.** O widget entra no fim do `<body>`, num Shadow DOM, e fica na camada superior do navegador. Menus fixos, React, Next.js, Vue e Angular continuam como estavam.
 - **Nada muda até alguém ligar um recurso.** Nem a fonte do site.
 - **Nenhum pedido externo além do próprio arquivo.** Fonte e ícone vão dentro dele. Nada é coletado.
-- **Funciona com CSP.** Basta liberar `https://seeb-widget.pages.dev` em `script-src`.
+- **Funciona com CSP.** Libere `https://seeb-widget.pages.dev` em `script-src`. Se a política também limita imagens, inclua `data:` em `img-src`: só o cursor grande precisa disso.
 
 O que ele não alcança: conteúdo dentro de `iframe` ou de Shadow DOM de outros componentes só recebe os filtros de cor.
 
