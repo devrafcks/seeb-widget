@@ -52,7 +52,7 @@ As configurações ficam no `localStorage` do site e voltam na próxima visita.
 
 ## O que ele faz com a sua página
 
-- **Nenhum elemento é movido ou envolvido.** O widget entra ao lado do `<body>`, num Shadow DOM, e fica na camada superior do navegador. Menus fixos, React, Next.js, Vue e Angular continuam como estavam.
+- **Nenhum elemento é movido ou envolvido.** O widget entra no fim do `<body>`, num Shadow DOM, e fica na camada superior do navegador. Menus fixos, React, Next.js, Vue e Angular continuam como estavam.
 - **Nada muda até alguém ligar um recurso.** Nem a fonte do site.
 - **Nenhum pedido externo além do próprio arquivo.** Fonte e ícone vão dentro dele. Nada é coletado.
 - **Funciona com CSP.** Basta liberar `https://seeb-widget.pages.dev` em `script-src`.
@@ -80,7 +80,7 @@ Cada push na `main` passa pelos testes e vai para a Cloudflare Pages. O reposit�
 | Segredo | Valor |
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Token com a permissão *Account → Cloudflare Pages → Edit* |
-| `CLOUDFLARE_ACCOUNT_ID` | ID da conta onde está o projeto `seeb-widget` |
+| `CLOUDFLARE_ACCOUNT_ID` | ID da conta onde está o projeto `seeb-widget` (em *Workers & Pages*, à direita) |
 
 Para publicar à mão, com `npx wrangler login` na mesma conta: `npm run deploy`.
 

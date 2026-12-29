@@ -1,6 +1,6 @@
 {
   "name": "seeb-widget",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Painel de acessibilidade que entra em qualquer site com uma linha.",
   "type": "module",
   "license": "MIT",

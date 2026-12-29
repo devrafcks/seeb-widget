@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.0.1 (2026-12-28)
+
+- O painel entra no fim do `<body>`: fora dele, o React 18 refazia a página ao hidratar o documento inteiro.
+
 ## 2.0.0 (2026-12-28)
 
 - A página não é mais envolvida nem reorganizada: menus fixos e frameworks deixam de quebrar.
