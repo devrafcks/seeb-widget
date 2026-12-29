@@ -1,5 +1,12 @@
 # Mudanças
 
+## 2.1.0 (2026-12-29)
+
+- Os filtros de daltonismo agora ajudam a separar as cores. Antes, só imitavam como a pessoa enxerga.
+- O painel funciona com janelas modais abertas e quando o site congela o resto da página.
+- Modo escuro e inverter cores mantêm as fotos usadas como fundo com a cor certa.
+- Ocultar fundos e parar animações alcançam o que o site desenha com `::before` e `::after`.
+
 ## 2.0.1 (2026-12-28)
 
 - O painel entra no fim do `<body>`: fora dele, o React 18 refazia a página ao hidratar o documento inteiro.
