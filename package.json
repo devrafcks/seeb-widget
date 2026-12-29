@@ -1,0 +1,36 @@
+{
+  "name": "seeb-widget",
+  "version": "2.0.0",
+  "description": "Painel de acessibilidade que entra em qualquer site com uma linha.",
+  "type": "module",
+  "license": "MIT",
+  "author": "SeeB-team",
+  "repository": "github:devrafcks/seeb-widget",
+  "homepage": "https://seeb-page.vercel.app",
+  "exports": {
+    ".": "./src/widget.js",
+    "./core": "./src/core/index.js",
+    "./build": "./loaders.js"
+  },
+  "files": [
+    "src",
+    "assets",
+    "loaders.js"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js --serve",
+    "test": "node --test tests/*.unit.js",
+    "test:e2e": "playwright test",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name seeb-widget --branch main"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.177.0"
+  }
+}
