@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DEFAULTS, normalize } from '../src/core/settings.js';
 import { pickVoice, sentences } from '../src/core/voice.js';
+import { SEEN, correction } from '../src/core/color-vision.js';
 import { SHORTCUTS } from '../src/core/features.js';
 
 test('preferências estranhas voltam ao padrão e números respeitam os limites', () => {
@@ -37,4 +38,18 @@ test('a voz segue o idioma da página e não confunde female com male', () => {
 test('nenhum atalho se repete', () => {
   const keys = SHORTCUTS.map(([key]) => key);
   assert.equal(new Set(keys).size, keys.length);
+});
+
+test('a correção de daltonismo separa cores que a pessoa confundia e não mexe nos cinzas', () => {
+  const times = (m, v) => m.map((row) => row.reduce((sum, x, i) => sum + x * v[i], 0));
+  const distance = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+  const RED_GREEN = [[0.45, 0.2, 0.2], [0.2, 0.32, 0.2]];
+  const BLUE_GREEN = [[0.2, 0.3, 0.5], [0.2, 0.4, 0.27]];
+  for (const [kind, [a, b]] of [['protanopia', RED_GREEN], ['deuteranopia', RED_GREEN], ['tritanopia', BLUE_GREEN]]) {
+    const fix = correction(kind);
+    const before = distance(times(SEEN[kind], a), times(SEEN[kind], b));
+    const after = distance(times(SEEN[kind], times(fix, a)), times(SEEN[kind], times(fix, b)));
+    assert.ok(after > before * 1.5, `${kind}: ${before.toFixed(3)} -> ${after.toFixed(3)}`);
+    times(fix, [0.5, 0.5, 0.5]).forEach((x) => assert.ok(Math.abs(x - 0.5) < 0.001));
+  }
 });

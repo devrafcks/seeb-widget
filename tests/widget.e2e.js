@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { behavior, open } from './behavior.js';
+import { fakeVoice, features, readsAloud } from './features.js';
 
 let outside;
 test.beforeEach(async ({ page }) => {
@@ -14,6 +15,19 @@ for (const [name, run] of Object.entries(behavior)) {
     await run(page);
   });
 }
+
+for (const [name, run] of Object.entries(features)) {
+  test(name, async ({ page }) => {
+    await page.goto('/recursos');
+    await run(page);
+  });
+}
+
+test('lê em voz alta, troca de voz no meio e lê só a seleção', async ({ page }) => {
+  await page.addInitScript(fakeVoice);
+  await page.goto('/recursos');
+  await readsAloud(page, (code) => page.evaluate(code));
+});
 
 test('funciona com política de segurança rígida', async ({ page }) => {
   const errors = [];
