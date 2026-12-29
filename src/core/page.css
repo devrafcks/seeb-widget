@@ -1,0 +1,51 @@
+/*
+ * Tudo depende de data-seeb no <html>. Sem recurso ligado o atributo não existe
+ * e nenhuma regra vale: a página fica como o site a fez.
+ */
+html[data-seeb~='filter'] { filter: var(--seeb-filter) !important; }
+html[data-seeb~='canvas'] { background-color: Canvas !important; }
+/* Janelas modais e popovers são pintados fora do <html>, então precisam do filtro também. */
+html[data-seeb~='filter'] dialog:modal { filter: var(--seeb-filter) !important; }
+html[data-seeb~='filter'] :popover-open:not(seeb-widget) { filter: var(--seeb-filter) !important; }
+html[data-seeb~='reinvert'] body :is(img, video, iframe) { filter: invert(1) hue-rotate(180deg) !important; }
+
+html[data-seeb~='hide-images'] body :is(img, video, picture) { visibility: hidden !important; }
+html[data-seeb~='hide-backgrounds'] :is(body, body *, body *::before, body *::after) { background-image: none !important; }
+
+html[data-seeb~='cursor'], html[data-seeb~='cursor'] * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M4 2 L4 26 L9 21 L13 30 L16 29 L12 20 L20 20 Z' fill='black' stroke='white' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto !important;
+}
+
+html[data-seeb~='links'] body a[href] {
+  outline: 2px solid #0066cc !important;
+  outline-offset: 2px !important;
+  background-color: rgb(0 102 204 / .12) !important;
+  text-decoration: underline !important;
+}
+html[data-seeb~='underline'] body a[href] { text-decoration: underline !important; text-decoration-thickness: 2px !important; }
+
+/* As animações terminam na hora em vez de congelar: parada no início, muita coisa ficaria invisível. */
+html[data-seeb~='still'] :is(body, body *, body *::before, body *::after) {
+  animation-duration: .001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-seeb~='bold'] body * { font-weight: 700 !important; }
+/* Ícones feitos com fonte virariam letras soltas; código perderia o alinhamento. */
+html[data-seeb~='font'] body, html[data-seeb~='font'] body *:not(i, pre, code, kbd, samp, [class*='icon' i], [class*='material' i], [class*='fa-' i], [aria-hidden='true']) { font-family: 'SeeB Atkinson', system-ui, sans-serif !important; }
+
+html[data-seeb~='spacing-medium'] body :is(p, li, a, span, h1, h2, h3, h4, h5, h6, td, th, dd, dt, label, blockquote, button) { letter-spacing: .08em !important; word-spacing: .2em !important; line-height: 1.6 !important; }
+html[data-seeb~='spacing-wide'] body :is(p, li, a, span, h1, h2, h3, h4, h5, h6, td, th, dd, dt, label, blockquote, button) { letter-spacing: .15em !important; word-spacing: .4em !important; line-height: 1.8 !important; }
+
+html[data-seeb~='focus'] body *:focus {
+  outline: 3px solid #ff6b00 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgb(255 107 0 / .25) !important;
+}
+html[data-seeb~='solid'] body * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+[data-seeb-solid] { opacity: 1 !important; }
+[data-seeb-line], [data-seeb-line] * { background-color: var(--seeb-line) !important; color: var(--seeb-line-ink) !important; }
